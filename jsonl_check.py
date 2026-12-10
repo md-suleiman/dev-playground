@@ -30,7 +30,13 @@ def invalid_records(lines):
     """
     for number, raw in enumerate(lines, 1):
         try:
-            json.loads(raw.decode("utf-8"), parse_constant=reject_constant)
+            # Validate the number grammar without materializing numeric values.
+            json.loads(
+                raw.decode("utf-8"),
+                parse_int=str,
+                parse_float=str,
+                parse_constant=reject_constant,
+            )
         except UnicodeDecodeError as exc:
             yield number, f"invalid UTF-8 at byte {exc.start + 1}"
         except (ValueError, RecursionError) as exc:
